@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+python-multipart
+google-genai
+wikipedia-api
+edge-tts
+fal-client
+requests
+pillow
