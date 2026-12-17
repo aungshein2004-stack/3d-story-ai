@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D ပုံပြင် AI စတူဒီယို</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0d0b1a" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0d0b1a; color: #f3f4f6; padding: 14px; line-height: 1.5; }
+    .container { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; padding-bottom: 40px; }
+    h1 { text-align: center; font-size: 1.35rem; background: linear-gradient(90deg, #a78bfa, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; padding: 6px 0; }
+    .card { background: #17142b; border: 1px solid #2e294e; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; font-size: 0.98rem; color: #e2e8f0; }
+    .step-badge { background: #3b2f6b; color: #c4b5fd; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; margin-right: 6px; }
+    label { font-size: 0.85rem; color: #cbd5e1; display: block; margin-bottom: 4px; }
+    input[type="text"], select, textarea { width: 100%; background: #0f0c20; border: 1px solid #352f59; color: #f8fafc; border-radius: 10px; padding: 10px 12px; font-size: 0.92rem; outline: none; }
+    input[type="text"]:focus, select:focus, textarea:focus { border-color: #8b5cf6; }
+    input[type="file"] { width: 100%; font-size: 0.82rem; color: #cbd5e1; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn { width: 100%; background: linear-gradient(90deg, #7c3aed, #6366f1); color: white; border: none; border-radius: 12px; padding: 12px; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary { background: #262142; border: 1px solid #3e366b; }
+    .color-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .color-dot { width: 26px; height: 26px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+    .color-dot.active { border-color: #fff; transform: scale(1.1); }
+    .checkbox-label { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: #e2e8f0; cursor: pointer; margin: 0; }
+    .preview-wrapper { background: #0f0c20; border: 1px solid #352f59; border-radius: 12px; padding: 10px; }
+    .preview-label { display: flex; justify-content: space-between; font-size: 0.78rem; color: #94a3b8; margin-bottom: 8px; }
+    .preview-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; background: radial-gradient(circle at 30% 30%, #3b2a6e, #120d26 70%); border-radius: 8px; overflow: hidden; border: 1px solid #4c3b8a; }
+    .wm-preview { position: absolute; padding: 4px 8px; border-radius: 6px; background: rgba(0,0,0,0.45); color: #fff; font-size: 0.75rem; font-weight: 600; max-width: 110px; max-height: 44px; object-fit: contain; pointer-events: none; }
+    .sub-preview { position: absolute; left: 50%; transform: translateX(-50%); padding: 4px 10px; border-radius: 6px; text-align: center; max-width: 90%; font-weight: 600; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .divider { height: 1px; background: #2e294e; margin: 2px 0; }
+    .status { font-size: 0.85rem; color: #a5b4fc; background: #1e1b38; padding: 10px; border-radius: 10px; border: 1px solid #312e81; display: none; }
+    .result-box { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+    video, img.thumb { width: 100%; border-radius: 10px; border: 1px solid #352f59; }
+    a.dl-btn { display: inline-block; text-align: center; background: #10b981; color: #052e16; font-weight: 700; text-decoration: none; padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎬 3D ပုံပြင် AI စတူဒီယို</h1>
+
+    <!-- Step 1: Story & Script -->
+    <div class="card">
+      <div class="card-header"><span><span class="step-badge">1</span>ပုံပြင်အကြောင်းအရာနှင့် ဘာသာစကား</span></div>
+      <div>
+        <label>ပုံပြင်ခေါင်းစဉ် / အကြောင်းအရာ (Wikipedia ရှာရန်)</label>
+        <input type="text" id="topic" placeholder="ဥပမာ- Albert Einstein သို့မဟုတ် Angkor Wat" />
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>ဘာသာစကား</label>
+          <select id="language" onchange="syncVoices()">
+            <option value="my">မြန်မာ (Burmese)</option>
+            <option value="en">English</option>
+            <option value="th">ไทย (Thai)</option>
+          </select>
+        </div>
+        <div>
+          <label>ဗီဒီယိုကြာချိန်</label>
+          <select id="duration">
+            <option value="1">၁ မိနစ် (၅ ခန်း)</option>
+            <option value="2">၂ မိနစ် (၁၀ ခန်း)</option>
+            <option value="3">၃ မိနစ် (၁၅ ခန်း)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>AI အသံ</label>
+          <select id="voice"></select>
+        </div>
+        <div>
+          <label>ဗီဒီယိုအချိုး (Ratio)</label>
+          <select id="aspectRatio">
+            <option value="both">9:16 + 16:9 နှစ်မျိုးလုံး</option>
+            <option value="9:16">9:16 (TikTok/Reels)</option>
+            <option value="16:9">16:9 (YouTube)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" id="scriptBtn" onclick="generateScript()">✨ ဇာတ်ညွှန်းနှင့် Thumbnail Prompt ထုတ်မယ်</button>
+      <div id="scriptStatus" class="status"></div>
+      <textarea id="scriptBox" rows="5" placeholder="ဇာတ်ညွှန်း JSON ဤနေရာတွင် ပေါ်လာပါမည်..." style="display:none;"></textarea>
+    </div>
+
+    <!-- Step 2: Subtitles & Watermark -->
+    <div class="card">
+      <div class="card-header">
+        <span><span class="step-badge">2</span>စာတန်းထိုးနှင့် Watermark</span>
+        <label class="checkbox-label"><input type="checkbox" id="enableSub" checked onchange="updatePreview()" /> စာတန်းထိုးမယ်</label>
+      </div>
+
+      <!-- Standalone 16:9 Live Preview -->
+      <div class="preview-wrapper">
+        <div class="preview-label"><span>နမူနာ ဗီဒီယို မြင်ကွင်း (Live Preview)</span><span>16:9</span></div>
+        <div class="preview-frame">
+          <div id="wmTextPreview" class="wm-preview">3D Story AI</div>
+          <img id="wmImgPreview" class="wm-preview" style="display:none; background:transparent; padding:0;" alt="Logo" />
+          <div id="subPreview" class="sub-preview">နမူနာ စာတန်းထိုး စာသား</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Subtitle Controls -->
+      <div class="grid-2">
+        <div>
+          <label>စာသားအရောင်</label>
+          <div class="color-row">
+            <div class="color-dot active" style="background:#FFFFFF" onclick="setColor('#FFFFFF', this)"></div>
+            <div class="color-dot" style="background:#FACC15" onclick="setColor('#FACC15', this)"></div>
+            <div class="color-dot" style="background:#38BDF8" onclick="setColor('#38BDF8', this)"></div>
+            <div class="color-dot" style="background:#FB923C" onclick="setColor('#FB923C', this)"></div>
+          </div>
+        </div>
+        <div>
+          <label>စာတန်းတည်နေရာ</label>
+          <select id="subPos" onchange="updatePreview()">
+            <option value="bottom">အောက် (Bottom)</option>
+            <option value="center">အလယ် (Center)</option>
+            <option value="top">အပေါ် (Top)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2" style="align-items:center;">
+        <div>
+          <label>အရွယ်အစား: <span id="subSizeVal">28</span>px</label>
+          <input type="range" id="subSize" min="16" max="42" value="28" oninput="updatePreview()" style="width:100%;" />
+        </div>
+        <label class="checkbox-label" style="justify-content:flex-end; padding-top:16px;">
+          <input type="checkbox" id="subBg" checked onchange="updatePreview()" /> နောက်ခံအမည်း
+        </label>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Watermark Controls (Cleanly separated below Preview) -->
+      <div>
+        <label>Channel နာမည် (Logo ပုံမရှိပါက စာသားအဖြစ် ပေါ်မည်)</label>
+        <input type="text" id="channelText" value="3D Story AI" oninput="updatePreview()" />
+      </div>
+      <div>
+        <label>Logo ပုံတင်ရန် (PNG / JPG)</label>
+        <input type="file" id="logoFile" accept="image/png,image/jpeg" onchange="handleLogo(this)" />
+      </div>
+      <div class="grid-2" style="align-items:center;">
+        <div>
+          <label>Logo တည်နေရာ</label>
+          <select id="logoPos" onchange="updatePreview()">
+            <option value="top-right">အပေါ်ညာ</option>
+            <option value="top-left">အပေါ်ဘယ်</option>
+            <option value="bottom-right">အောက်ညာ</option>
+            <option value="bottom-left">အောက်ဘယ်</option>
+          </select>
+        </div>
+        <div>
+          <label>အလင်းဖောက်နိုင်စွမ်း: <span id="opacityVal">90</span>%</label>
+          <input type="range" id="logoOpacity" min="20" max="100" value="90" oninput="updatePreview()" style="width:100%;" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Generate Video -->
+    <div class="card">
+      <div class="card-header"><span><span class="step-badge">3</span>3D ဗီဒီယိုနှင့် Thumbnail ထုတ်ယူရန်</span></div>
+      <button class="btn" id="genBtn" onclick="generateAll()">🚀 3D ဗီဒီယို + Thumbnail + စာတန်းထိုး ထုတ်မယ်</button>
+      <div id="genStatus" class="status"></div>
+      <div id="results" class="result-box"></div>
+    </div>
+  </div>
+
+  <script>
+    let selectedColor = "#FFFFFF";
+    let logoDataUrl = null;
+
+    const voiceOptions = {
+      my: [{ val: "my-MM-ThihaNeural", text: "သီဟ (အမျိုးသား)" }, { val: "my-MM-NilarNeural", text: "နီလာ (အမျိုးသမီး)" }],
+      en: [{ val: "en-US-AndrewNeural", text: "Andrew (Male)" }, { val: "en-US-AvaNeural", text: "Ava (Female)" }],
+      th: [{ val: "th-TH-NiwatNeural", text: "Niwat (ชาย)" }, { val: "th-TH-PremwadeeNeural", text: "Premwadee (หญิง)" }]
+    };
+
+    function syncVoices() {
+      const lang = document.getElementById("language").value;
+      const sel = document.getElementById("voice");
+      sel.innerHTML = voiceOptions[lang].map(v => `<option value="${v.val}">${v.text}</option>`).join("");
+    }
+
+    function setColor(color, el) {
+      selectedColor = color;
+      document.querySelectorAll(".color-dot").forEach(d => d.classList.remove("active"));
+      el.classList.add("active");
+      updatePreview();
+    }
+
+    function handleLogo(input) {
+      const file = input.files[0];
+      if (!file) { logoDataUrl = null; updatePreview(); return; }
+      const reader = new FileReader();
+      reader.onload = e => { logoDataUrl = e.target.result; updatePreview(); };
+      reader.readAsDataURL(file);
+    }
+
+    function updatePreview() {
+      const enableSub = document.getElementById("enableSub").checked;
+      const subPos = document.getElementById("subPos").value;
+      const subSize = document.getElementById("subSize").value;
+      const subBg = document.getElementById("subBg").checked;
+      const chText = document.getElementById("channelText").value || "3D Story AI";
+      const logoPos = document.getElementById("logoPos").value;
+      const opacity = document.getElementById("logoOpacity").value / 100;
+
+      document.getElementById("subSizeVal").textContent = subSize;
+      document.getElementById("opacityVal").textContent = Math.round(opacity * 100);
+
+      const subEl = document.getElementById("subPreview");
+      subEl.style.display = enableSub ? "block" : "none";
+      subEl.style.color = selectedColor;
+      subEl.style.fontSize = Math.max(10, Math.round(subSize * 0.45)) + "px";
+      subEl.style.background = subBg ? "rgba(0,0,0,0.65)" : "transparent";
+      subEl.style.top = subPos === "top" ? "10px" : subPos === "center" ? "50%" : "auto";
+      subEl.style.bottom = subPos === "bottom" ? "10px" : "auto";
+      subEl.style.transform = subPos === "center" ? "translate(-50%, -50%)" : "translateX(-50%)";
+
+      const posStyles = {
+        "top-right": { top: "8px", right: "8px", bottom: "auto", left: "auto" },
+        "top-left": { top: "8px", left: "8px", bottom: "auto", right: "auto" },
+        "bottom-right": { bottom: "8px", right: "8px", top: "auto", left: "auto" },
+        "bottom-left": { bottom: "8px", left: "8px", top: "auto", right: "auto" }
+      }[logoPos];
+
+      const wmTxt = document.getElementById("wmTextPreview");
+      const wmImg = document.getElementById("wmImgPreview");
+      if (logoDataUrl) {
+        wmTxt.style.display = "none";
+        wmImg.style.display = "block";
+        wmImg.src = logoDataUrl;
+        wmImg.style.opacity = opacity;
+        Object.assign(wmImg.style, posStyles);
+      } else {
+        wmImg.style.display = "none";
+        wmTxt.style.display = "block";
+        wmTxt.textContent = chText;
+        wmTxt.style.opacity = opacity;
+        Object.assign(wmTxt.style, posStyles);
+      }
+    }
+
+    async function generateScript() {
+      const topic = document.getElementById("topic").value.trim();
+      if (!topic) return alert("ပုံပြင်ခေါင်းစဉ် ထည့်ပေးပါ။");
+      const btn = document.getElementById("scriptBtn");
+      const status = document.getElementById("scriptStatus");
+      btn.disabled = true;
+      status.style.display = "block";
+      status.textContent = "⏳ Wikipedia ရှာပြီး Gemini နဲ့ ဇာတ်ညွှန်းထုတ်နေပါတယ်...";
+
+      const fd = new FormData();
+      fd.append("topic", topic);
+      fd.append("language", document.getElementById("language").value);
+      fd.append("duration_minutes", document.getElementById("duration").value);
+
+      try {
+        const res = await fetch("/api/script", { method: "POST", body: fd });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        const box = document.getElementById("scriptBox");
+        box.style.display = "block";
+        box.value = JSON.stringify(data, null, 2);
+        status.textContent = "✅ ဇာတ်ညွှန်း ထုတ်ပြီးပါပြီ! အောက်က အဆင့် (၃) ကို ဆက်နှိပ်လို့ ရပါပြီ။";
+      } catch (err) {
+        status.textContent = "❌ Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function generateAll() {
+      const scriptJson = document.getElementById("scriptBox").value.trim();
+      if (!scriptJson) return alert("အရင်ဆုံး အဆင့် (၁) မှာ ဇာတ်ညွှန်း ထုတ်ပေးပါ။");
+      const btn = document.getElementById("genBtn");
+      const status = document.getElementById("genStatus");
+      const results = document.getElementById("results");
+      btn.disabled = true;
+      results.innerHTML = "";
+      status.style.display = "block";
+      status.textContent = "⏳ 3D ဗီဒီယို၊ အသံ၊ စာတန်းထိုးနဲ့ Thumbnail တွေ ထုတ်နေပါတယ်... (ခဏစောင့်ပေးပါ)";
+
+      const fd = new FormData();
+      fd.append("script_json", scriptJson);
+      fd.append("voice", document.getElementById("voice").value);
+      fd.append("aspect_ratio", document.getElementById("aspectRatio").value);
+      fd.append("enable_sub", document.getElementById("enableSub").checked);
+      fd.append("sub_color", selectedColor);
+      fd.append("sub_size", document.getElementById("subSize").value);
+      fd.append("sub_pos", document.getElementById("subPos").value);
+      fd.append("sub_bg", document.getElementById("subBg").checked);
+      fd.append("channel_text", document.getElementById("channelText").value);
+      fd.append("logo_pos", document.getElementById("logoPos").value);
+      fd.append("logo_opacity", document.getElementById("logoOpacity").value / 100);
+      const logoInput = document.getElementById("logoFile");
+      if (logoInput.files[0]) fd.append("logo_file", logoInput.files[0]);
+
+      try {
+        const res = await fetch("/api/generate", { method: "POST", body: fd });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        status.textContent = "✅ အားလုံး ထုတ်ပြီးပါပြီ!";
+        if (data.video_9x16) {
+          results.innerHTML += `<video src="${data.video_9x16}" controls></video><a class="dl-btn" href="${data.video_9x16}" download>⬇️ 9:16 Video ဒေါင်းရန်</a>`;
+        }
+        if (data.thumb_9x16) {
+          results.innerHTML += `<img class="thumb" src="${data.thumb_9x16}" /><a class="dl-btn" href="${data.thumb_9x16}" download>⬇️ 9:16 Thumbnail ဒေါင်းရန်</a>`;
+        }
+        if (data.video_16x9) {
+          results.innerHTML += `<video src="${data.video_16x9}" controls></video><a class="dl-btn" href="${data.video_16x9}" download>⬇️ 16:9 Video ဒေါင်းရန်</a>`;
+        }
+        if (data.thumb_16x9) {
+          results.innerHTML += `<img class="thumb" src="${data.thumb_16x9}" /><a class="dl-btn" href="${data.thumb_16x9}" download>⬇️ 16:9 Thumbnail ဒေါင်းရန်</a>`;
+        }
+      } catch (err) {
+        status.textContent = "❌ Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    syncVoices();
+    updatePreview();
+  </script>
+</body>
+</html>
